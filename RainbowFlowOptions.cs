@@ -32,19 +32,22 @@ public partial class RainbowFlowOptions : ObservableObject
 
     #endregion
 
-    #region 彩虹
+    #region 渐变
 
-    /// <summary>色相沿文字铺开的圈数。1 = 整条文字正好走完一圈彩虹。</summary>
-    [ObservableProperty] private double _rainbowSpan = 1.0;
+    /// <summary>当前使用的配色预设。</summary>
+    [ObservableProperty] private GradientPreset _preset = GradientPreset.Streamer;
 
-    /// <summary>彩虹流动速度（色相每秒走多少圈）。</summary>
-    [ObservableProperty] private double _hueSpeed = 0.12;
+    /// <summary>渐变沿文字铺开的圈数。1 = 整条文字正好走完一遍调色板。</summary>
+    [ObservableProperty] private double _gradientSpan = 1.0;
 
-    /// <summary>饱和度。</summary>
-    [ObservableProperty] private double _saturation = 0.82;
+    /// <summary>渐变流动速度（每秒平移多少遍调色板）。0 为静止。</summary>
+    [ObservableProperty] private double _flowSpeed = 0.12;
 
-    /// <summary>明度。</summary>
-    [ObservableProperty] private double _value = 1.0;
+    /// <summary>当前预设的调色板，引擎每帧从这里取色。</summary>
+    public (double R, double G, double B)[] Palette => GradientPalettes.Get(Preset);
+
+    /// <summary>当前预设的高光色，流光带朝它提亮。</summary>
+    public (double R, double G, double B) HighlightColor => GradientPalettes.GetHighlight(Preset);
 
     #endregion
 
@@ -56,8 +59,8 @@ public partial class RainbowFlowOptions : ObservableObject
     /// <summary>流光带的宽度（占文字宽度的比例）。</summary>
     [ObservableProperty] private double _sweepWidth = 0.16;
 
-    /// <summary>流光亮度。0 = 关掉流光，只留彩虹。</summary>
-    [ObservableProperty] private double _sweepIntensity = 0.9;
+    /// <summary>流光亮度。0 = 关掉流光，只留渐变。</summary>
+    [ObservableProperty] private double _sweepIntensity = 0.75;
 
     #endregion
 
@@ -68,13 +71,11 @@ public partial class RainbowFlowOptions : ObservableObject
 
     partial void OnAffectSettingsWindowChanged(bool value) => Changed();
 
-    partial void OnRainbowSpanChanged(double value) => Changed();
+    partial void OnPresetChanged(GradientPreset value) => Changed();
 
-    partial void OnHueSpeedChanged(double value) => Changed();
+    partial void OnGradientSpanChanged(double value) => Changed();
 
-    partial void OnSaturationChanged(double value) => Changed();
-
-    partial void OnValueChanged(double value) => Changed();
+    partial void OnFlowSpeedChanged(double value) => Changed();
 
     partial void OnSweepIntervalChanged(double value) => Changed();
 
@@ -94,13 +95,12 @@ public partial class RainbowFlowOptions : ObservableObject
         IsEnabled = true;
         AffectNotifications = true;
         AffectSettingsWindow = false;
-        RainbowSpan = 1.0;
-        HueSpeed = 0.12;
-        Saturation = 0.82;
-        Value = 1.0;
+        Preset = GradientPreset.Streamer;
+        GradientSpan = 1.0;
+        FlowSpeed = 0.12;
         SweepInterval = 1.0;
         SweepWidth = 0.16;
-        SweepIntensity = 0.9;
+        SweepIntensity = 0.75;
     }
 
     #region 读写

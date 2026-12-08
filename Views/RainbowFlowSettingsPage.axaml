@@ -7,13 +7,13 @@
         <StackPanel Classes="settings-container animated-intro" Spacing="4">
 
             <TextBlock Classes="l-instructive" TextWrapping="Wrap"
-                       Text="把主界面上的文字染成流动的彩虹色，并让一道流光按固定间隔扫过。"/>
+                       Text="把主界面上的文字染成柔和的渐变色，渐变自身缓慢流动，并让一道流光按固定间隔扫过。"/>
 
             <Separator Margin="0 12 0 4"/>
             <ci:IconText Glyph="&#xE7EE;" Text="基本" Margin="0 0 0 4"/>
 
             <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE7EE;}"
-                                       Header="启用彩虹流光"
+                                       Header="启用渐变流光"
                                        Description="关闭后所有文字恢复成原来的颜色。">
                 <controls:SettingsExpander.Footer>
                     <ToggleSwitch IsChecked="{Binding Options.IsEnabled, Mode=TwoWay}"/>
@@ -37,7 +37,48 @@
             </controls:SettingsExpander>
 
             <Separator Margin="0 12 0 4"/>
-            <ci:IconText Glyph="&#xE790;" Text="流光" Margin="0 0 0 4"/>
+            <ci:IconText Glyph="&#xE790;" Text="配色" Margin="0 0 0 4"/>
+
+            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE790;}"
+                                       Header="渐变预设"
+                                       Description="配色取自 Catime 的渐变预设。切换后立即生效。">
+                <controls:SettingsExpander.Footer>
+                    <TextBlock VerticalAlignment="Center" Opacity="0.7"
+                               Text="{Binding Options.Preset}"/>
+                </controls:SettingsExpander.Footer>
+                <StackPanel x:Name="PresetSelector" Spacing="8" Margin="0 4 0 0"/>
+            </controls:SettingsExpander>
+
+            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE790;}"
+                                       Header="渐变跨度"
+                                       Description="一条文字上铺几遍渐变。1 为正好一遍。">
+                <controls:SettingsExpander.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Slider Width="180" Minimum="0.25" Maximum="3.0" TickFrequency="0.05"
+                                IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                Value="{Binding Options.GradientSpan, Mode=TwoWay}"/>
+                        <TextBlock VerticalAlignment="Center" MinWidth="52"
+                                   Text="{Binding Options.GradientSpan, StringFormat='{}{0:F2}'}"/>
+                    </StackPanel>
+                </controls:SettingsExpander.Footer>
+            </controls:SettingsExpander>
+
+            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE9D4;}"
+                                       Header="流动速度"
+                                       Description="渐变自身的流动速度。0 为静止。">
+                <controls:SettingsExpander.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Slider Width="180" Minimum="0" Maximum="1.0" TickFrequency="0.01"
+                                IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                Value="{Binding Options.FlowSpeed, Mode=TwoWay}"/>
+                        <TextBlock VerticalAlignment="Center" MinWidth="52"
+                                   Text="{Binding Options.FlowSpeed, StringFormat='{}{0:F2}'}"/>
+                    </StackPanel>
+                </controls:SettingsExpander.Footer>
+            </controls:SettingsExpander>
+
+            <Separator Margin="0 12 0 4"/>
+            <ci:IconText Glyph="&#xE706;" Text="流光" Margin="0 0 0 4"/>
 
             <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE790;}"
                                        Header="流光间隔"
@@ -69,7 +110,7 @@
 
             <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE706;}"
                                        Header="流光亮度"
-                                       Description="0 为关掉流光，只留彩虹底色。">
+                                       Description="0 为关掉流光，只留渐变底色。光带朝该预设里最亮的颜色提亮，不会变成纯白。">
                 <controls:SettingsExpander.Footer>
                     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                         <Slider Width="180" Minimum="0" Maximum="1.0" TickFrequency="0.05"
@@ -77,65 +118,6 @@
                                 Value="{Binding Options.SweepIntensity, Mode=TwoWay}"/>
                         <TextBlock VerticalAlignment="Center" MinWidth="52"
                                    Text="{Binding Options.SweepIntensity, StringFormat='{}{0:P0}'}"/>
-                    </StackPanel>
-                </controls:SettingsExpander.Footer>
-            </controls:SettingsExpander>
-
-            <Separator Margin="0 12 0 4"/>
-            <ci:IconText Glyph="&#xE790;" Text="彩虹" Margin="0 0 0 4"/>
-
-            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE790;}"
-                                       Header="彩虹跨度"
-                                       Description="一条文字上铺几圈彩虹。1 为正好一圈。">
-                <controls:SettingsExpander.Footer>
-                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <Slider Width="180" Minimum="0.25" Maximum="3.0" TickFrequency="0.05"
-                                IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                Value="{Binding Options.RainbowSpan, Mode=TwoWay}"/>
-                        <TextBlock VerticalAlignment="Center" MinWidth="52"
-                                   Text="{Binding Options.RainbowSpan, StringFormat='{}{0:F2}'}"/>
-                    </StackPanel>
-                </controls:SettingsExpander.Footer>
-            </controls:SettingsExpander>
-
-            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE9D4;}"
-                                       Header="流动速度"
-                                       Description="彩虹自身的流动速度。0 为静止。">
-                <controls:SettingsExpander.Footer>
-                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <Slider Width="180" Minimum="0" Maximum="1.0" TickFrequency="0.01"
-                                IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                Value="{Binding Options.HueSpeed, Mode=TwoWay}"/>
-                        <TextBlock VerticalAlignment="Center" MinWidth="52"
-                                   Text="{Binding Options.HueSpeed, StringFormat='{}{0:F2}'}"/>
-                    </StackPanel>
-                </controls:SettingsExpander.Footer>
-            </controls:SettingsExpander>
-
-            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE3FE;}"
-                                       Header="饱和度"
-                                       Description="调高颜色更浓，调低偏灰白。">
-                <controls:SettingsExpander.Footer>
-                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <Slider Width="180" Minimum="0" Maximum="1.0" TickFrequency="0.01"
-                                IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                Value="{Binding Options.Saturation, Mode=TwoWay}"/>
-                        <TextBlock VerticalAlignment="Center" MinWidth="52"
-                                   Text="{Binding Options.Saturation, StringFormat='{}{0:P0}'}"/>
-                    </StackPanel>
-                </controls:SettingsExpander.Footer>
-            </controls:SettingsExpander>
-
-            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE4A5;}"
-                                       Header="明度"
-                                       Description="整体明暗。调低颜色变暗。">
-                <controls:SettingsExpander.Footer>
-                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <Slider Width="180" Minimum="0.3" Maximum="1.0" TickFrequency="0.01"
-                                IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                Value="{Binding Options.Value, Mode=TwoWay}"/>
-                        <TextBlock VerticalAlignment="Center" MinWidth="52"
-                                   Text="{Binding Options.Value, StringFormat='{}{0:P0}'}"/>
                     </StackPanel>
                 </controls:SettingsExpander.Footer>
             </controls:SettingsExpander>

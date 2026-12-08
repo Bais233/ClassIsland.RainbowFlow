@@ -7,15 +7,18 @@ using Avalonia.Threading;
 namespace ClassIsland.RainbowFlow;
 
 /// <summary>
-/// 彩虹流光画刷引擎。
+/// 渐变流光画刷引擎。
 /// </summary>
 /// <remarks>
 /// 全局只有<strong>一个</strong>画刷实例，主界面上所有文字共享它。
 /// 每帧只改这个画刷的渐变停止点，所有文字一起重绘——文字再多，开销也是固定的。
 ///
 /// 渐变是水平方向的（StartPoint→EndPoint 沿 x 轴），用相对坐标，
-/// 所以<strong>每个文字块各自按自己的宽度铺一遍彩虹</strong>，流光也是各自扫过。
+/// 所以<strong>每个文字块各自按自己的宽度铺一遍渐变</strong>，流光也是各自扫过。
 /// 这就是为什么短文字和长文字看起来都是完整的「一道光从左扫到右」。
+///
+/// 配色取自 Catime 的渐变预设（糖果 / 微风 / 霜 / 日落 / 流光），
+/// 都是低饱和、高明度的柔和渐变，而不是全色相彩虹。
 /// </remarks>
 public sealed class RainbowBrushEngine : IDisposable
 {
@@ -24,7 +27,7 @@ public sealed class RainbowBrushEngine : IDisposable
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _clock = new();
 
-    /// <summary>渐变停止点数量。越多彩虹越平滑，代价是每帧多写几个 Color。</summary>
+    /// <summary>渐变停止点数量。越多渐变越平滑，代价是每帧多写几个 Color。</summary>
     private const int StopCount = 48;
 
     /// <summary>停止点偏移量固定不变，只改颜色——避免每帧重建集合。</summary>
@@ -110,17 +113,17 @@ public sealed class RainbowBrushEngine : IDisposable
     private Color ComputeColor(int index, double time)
     {
         var options = RainbowFlowOptions.Current;
+        var palette = options.Palette;
 
         // x ∈ [0,1]：这个停止点在文字块里的水平位置。
         var x = Offsets[index];
 
-        // 彩虹底色：色相沿 x 轴铺开，并随时间整体平移 —— 文字不动，颜色在流动。
-        var hue = x * options.RainbowSpan + time * options.HueSpeed;
-        hue -= Math.Floor(hue);
+        // 底色：沿调色板取色，并随时间整体平移 —— 文字不动，颜色在流动。
+        var span = Math.Max(0.01, options.GradientSpan);
+        var position = x * span + time * options.FlowSpeed;
+        var (r, g, b) = SamplePalette(palette, position);
 
-        var (r, g, b) = HsvToRgb(hue, options.Saturation, options.Value);
-
-        // 流光：一道白色高光带，每 SweepInterval 秒从左扫到右。
+        // 流光：一道柔和高光带，每 SweepInterval 秒从左扫到右。
         var sweepPhase = time / Math.Max(0.05, options.SweepInterval);
         sweepPhase -= Math.Floor(sweepPhase);
 
@@ -134,12 +137,51 @@ public sealed class RainbowBrushEngine : IDisposable
         if (intensity > 0.001)
         {
             intensity = Math.Min(1.0, intensity);
-            r += (1.0 - r) * intensity;
-            g += (1.0 - g) * intensity;
-            b += (1.0 - b) * intensity;
+
+            // 高光朝「该调色板里最亮的颜色」提亮，而不是一律往纯白拉。
+            // 这样光带始终带着底色的色相，不会出现生硬的白条。
+            var (hr, hg, hb) = options.HighlightColor;
+            r += (hr - r) * intensity;
+            g += (hg - g) * intensity;
+            b += (hb - b) * intensity;
         }
 
         return Color.FromRgb(ToByte(r), ToByte(g), ToByte(b));
+    }
+
+    /// <summary>
+    /// 在调色板上按位置取色，位置超出 [0,1] 时首尾相接循环。
+    /// </summary>
+    /// <param name="palette">调色板，各分量 0..1。</param>
+    /// <param name="position">位置，任意实数，会被折回 [0,1)。</param>
+    private static (double R, double G, double B) SamplePalette(
+        (double R, double G, double B)[] palette, double position)
+    {
+        if (palette.Length == 0)
+        {
+            return (1, 1, 1);
+        }
+
+        if (palette.Length == 1)
+        {
+            return palette[0];
+        }
+
+        // 折回 [0,1)，保证首尾相接处不跳色。
+        position -= Math.Floor(position);
+
+        // 把 [0,1) 映射到调色板的各个段上，相邻两色之间线性插值。
+        var scaled = position * palette.Length;
+        var i = (int)Math.Floor(scaled);
+        var t = scaled - i;
+
+        var a = palette[i % palette.Length];
+        var b = palette[(i + 1) % palette.Length];
+
+        return (
+            a.R + (b.R - a.R) * t,
+            a.G + (b.G - a.G) * t,
+            a.B + (b.B - a.B) * t);
     }
 
     private void ApplyFrame(double time)
@@ -166,32 +208,6 @@ public sealed class RainbowBrushEngine : IDisposable
 
     private static byte ToByte(double value) =>
         (byte)Math.Clamp(Math.Round(value * 255.0), 0, 255);
-
-    /// <summary>HSV → RGB，三个分量都在 0..1。</summary>
-    private static (double R, double G, double B) HsvToRgb(double h, double s, double v)
-    {
-        if (s <= 0)
-        {
-            return (v, v, v);
-        }
-
-        var sector = h * 6.0;
-        var i = (int)Math.Floor(sector);
-        var f = sector - i;
-        var p = v * (1.0 - s);
-        var q = v * (1.0 - s * f);
-        var t = v * (1.0 - s * (1.0 - f));
-
-        return (i % 6) switch
-        {
-            0 => (v, t, p),
-            1 => (q, v, p),
-            2 => (p, v, t),
-            3 => (p, q, v),
-            4 => (t, p, v),
-            _ => (v, p, q)
-        };
-    }
 
     public void Dispose()
     {
