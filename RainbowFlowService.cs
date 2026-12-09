@@ -71,7 +71,7 @@ public sealed class RainbowFlowService : IDisposable
         }
 
         instance._engine.Refresh();
-        instance.Reconcile();
+        instance.SafeReconcile();
     }
 
     private RainbowFlowService()
@@ -81,7 +81,7 @@ public sealed class RainbowFlowService : IDisposable
             // 补扫不需要快。文字控件的增减是低频事件，250ms 足够跟手。
             Interval = TimeSpan.FromMilliseconds(250)
         };
-        _scanTimer.Tick += (_, _) => Reconcile();
+        _scanTimer.Tick += (_, _) => SafeReconcile();
 
         if (RainbowFlowOptions.Current.IsEnabled)
         {
@@ -92,6 +92,21 @@ public sealed class RainbowFlowService : IDisposable
 
         // 应用刚起来时主界面可能还没挂到视觉树上，先补一次，挂上之后由定时器兜住。
         Reconcile();
+    }
+
+    /// <summary>
+    /// 包一层兜底：注入逻辑出任何问题都只影响染色，绝不能把异常抛回宿主的渲染循环。
+    /// </summary>
+    private void SafeReconcile()
+    {
+        try
+        {
+            Reconcile();
+        }
+        catch (Exception)
+        {
+            // 静默失败：下一轮补扫会再试。
+        }
     }
 
     /// <summary>
@@ -125,6 +140,19 @@ public sealed class RainbowFlowService : IDisposable
         foreach (var window in GetTargetWindows())
         {
             InjectInto(window);
+        }
+
+        // 一个文字控件都没染上时没必要继续改画刷：停掉动画，等下一轮补扫再说。
+        if (_tracked.Count == 0)
+        {
+            if (_engine.IsRunning)
+            {
+                _engine.Stop();
+            }
+        }
+        else if (!_engine.IsRunning)
+        {
+            _engine.Start();
         }
     }
 
@@ -183,15 +211,22 @@ public sealed class RainbowFlowService : IDisposable
     {
         foreach (var control in root.GetVisualDescendants())
         {
-            if (control is TextBlock textBlock)
+            try
             {
-                Apply(textBlock, TextBlock.ForegroundProperty);
+                if (control is TextBlock textBlock)
+                {
+                    Apply(textBlock, TextBlock.ForegroundProperty);
+                }
+                else if (control is TextPresenter presenter)
+                {
+                    // TextBox 内部的文字。TextPresenter 不是 TextBlock 的子类，得单独处理。
+                    // 它没有自己的 ForegroundProperty，Foreground 只是 TextElement 附加属性的 CLR 包装。
+                    Apply(presenter, TextElement.ForegroundProperty);
+                }
             }
-            else if (control is TextPresenter presenter)
+            catch (Exception)
             {
-                // TextBox 内部的文字。TextPresenter 不是 TextBlock 的子类，得单独处理。
-                // 它没有自己的 ForegroundProperty，Foreground 只是 TextElement 附加属性的 CLR 包装。
-                Apply(presenter, TextElement.ForegroundProperty);
+                // 个别控件不合预期就跳过，不要中断整棵树的注入。
             }
         }
     }

@@ -2,7 +2,10 @@
 
 把 ClassIsland 主界面上的文字染成**柔和的渐变色**，渐变自身缓慢流动，并且**每 1 秒有一道流光从左到右扫过**。
 
-![主界面效果](docs/main-window.png)
+![主界面对比](docs/before-after.png)
+
+上图是同一台机器上 **ClassIsland 2.1.0.1 真实运行**的截图：上行未启用，下行启用后。
+横条的圆角背景、组件位置、文字长度都没有变化，只有文字颜色变了。
 
 配色取自 [Catime](https://github.com/vladelaina/Catime) 的渐变预设——低饱和、高明度，不是全色相彩虹。
 
@@ -11,6 +14,8 @@
 设置页里可切换五套，均取自 Catime 的 `src/color/gradient.c`：
 
 ![五套预设对比](docs/presets-all.png)
+
+> 这张是插件画刷引擎直接渲染的配色样张（不是运行截图），只用来看五套配色本身。
 
 | 预设 | 色值 | 观感 |
 | --- | --- | --- |
@@ -29,7 +34,7 @@
 
 ### 流光扫过的一个完整周期
 
-下面四张是同一界面在 1 秒周期内四个时刻的渲染结果，高光带自左向右移动：
+下面是同一界面在 1 秒周期内四个时刻的**实机连拍**，高光带自左向右移动：
 
 ![流光扫过过程](docs/sweep-sequence.png)
 
@@ -39,8 +44,8 @@
 
 ![关闭流光](docs/no-sweep.png)
 
-> 说明：以上图片由插件自身的画刷引擎在无头环境下渲染而成（仿主界面布局），
-> 颜色与流光位置即插件的真实输出，但并非运行中的 ClassIsland 实机截图。
+> 说明：除「五套预设对比」外，本文图片都来自实际运行中的 ClassIsland 2.1.0.1（Linux 版，
+> 组件为时钟 / 日期 / 课程表 / 倒计时 / 文本），不是示意图。
 
 ## 可调项
 
@@ -95,6 +100,23 @@ dotnet build ClassIsland.RainbowFlow.csproj -c Release
 - 组件随配置切换、课表刷新而增删时，新出现的文字最多延迟 0.25 秒被染色（定时补扫）。
 - 提醒窗口按类型名识别（`Notification` / `Reminder`），若宿主改了窗口类名需同步调整。
 - 「霜」预设底色本身接近白色，流光带在它上面不明显——这是配色特性，不是缺陷。
+
+## 如果出了显示异常
+
+先在设置页把「启用渐变流光」关掉，确认现象是否随插件消失：
+
+- 关掉后恢复正常 → 是插件的问题，请带上日志反馈（`%AppData%\ClassIsland\Logs\`）。
+- 关掉后仍异常 → 与本插件无关，重启 ClassIsland 或重置主界面配置。
+
+要彻底移除，删掉插件目录后重启即可：
+
+```
+%AppData%\ClassIsland\Plugins\ClassIsland.RainbowFlow\
+```
+
+插件只做一件事：把文字控件的 `Foreground` 换成渐变画刷。它不改窗口尺寸、位置、背景，
+也不写入宿主的 `Settings.json`——自己的配置单独存在
+`%AppData%\ClassIsland\Config\Plugins\ClassIsland.RainbowFlow\options.json`。
 
 ## 开源信息
 

@@ -1,11 +1,11 @@
 id: rainbow.flow
-name: 彩虹流光
-description: 把主界面上的文字染成流动的彩虹色，并且每 1 秒有一道流光从左到右扫过。
+name: 渐变流光
+description: 把主界面上的文字染成柔和的渐变色，渐变自身缓慢流动，并让一道流光按固定间隔扫过。
 entranceAssembly: "ClassIsland.RainbowFlow.dll"
-url: https://github.com/example/ClassIsland.RainbowFlow
+url: https://github.com/Bais233/ClassIsland.RainbowFlow
 apiVersion: 2.0.0.0
-version: 1.0.0.0
-author: RainbowFlow
+version: 1.1.0.0
+author: Bais233
 icon: icon.png
 readme: README.md
 supportedOSPlatforms:
