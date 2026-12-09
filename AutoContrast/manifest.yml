@@ -1,0 +1,14 @@
+id: auto.contrast
+name: 自适应深浅
+description: 读主界面背景的明暗，自动把文字切换成深色或浅色，浅底黑字、深底白字都不用手动调。
+entranceAssembly: "ClassIsland.AutoContrast.dll"
+url: https://github.com/Bais233/ClassIsland.RainbowFlow
+apiVersion: 2.0.0.0
+version: 1.0.0.0
+author: Bais233
+icon: icon.png
+readme: README.md
+supportedOSPlatforms:
+  - Windows
+  - Linux
+  - OSX
