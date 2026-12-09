@@ -54,10 +54,15 @@ public sealed class RainbowBrushEngine : IDisposable
             GradientStops = collection
         };
 
-        _timer = new DispatcherTimer(DispatcherPriority.Render)
+        _timer = new DispatcherTimer(DispatcherPriority.Background)
         {
-            // 约 60fps。RequestAnimationFrame 在宿主里不好挂钩，用 DispatcherTimer 足够。
-            Interval = TimeSpan.FromMilliseconds(16)
+            // 约 30fps。流光是 1 秒一个周期的慢速效果，30fps 足够看不出卡顿，
+            // 但比 60fps 少一半的属性写入。
+            //
+            // 优先级必须是 Background，不能是 Render：Avalonia 的合成/渲染也跑在 Render 优先级，
+            // 用 Render 会和渲染管线抢同一时间片，还会在渲染过程中改动它正在使用的画刷——
+            // 宿主是透明窗口时，这会导致背景不绘制、文字位置错乱。
+            Interval = TimeSpan.FromMilliseconds(33)
         };
         _timer.Tick += OnTick;
 
